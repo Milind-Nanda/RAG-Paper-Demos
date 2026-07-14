@@ -1,0 +1,29 @@
+Machine Learning Fundamentals: Training, Loss, and Gradient Descent
+
+Machine learning is a subfield of artificial intelligence focused on
+building systems that learn patterns from data rather than being explicitly
+programmed with rules. A machine learning model is typically trained by
+being shown many examples, and adjusting its internal parameters so its
+predictions get closer to the correct answers over time.
+
+At the core of most training procedures is a loss function, which measures
+how far the model's predictions are from the true values. Common loss
+functions include mean squared error for regression tasks and cross-entropy
+loss for classification tasks. The goal of training is to find the model
+parameters that minimize this loss across the training dataset.
+
+Gradient descent is the most widely used optimization algorithm for
+minimizing loss functions in machine learning. It works by computing the
+gradient, or slope, of the loss function with respect to the model's
+parameters, and then updating the parameters in the opposite direction of
+the gradient by a small step size known as the learning rate. This process
+is repeated iteratively, gradually moving the parameters toward a
+configuration that minimizes the loss.
+
+Variants of gradient descent, such as stochastic gradient descent (SGD) and
+mini-batch gradient descent, use random subsets of the training data at each
+step rather than the full dataset, which speeds up training and can help
+the optimizer escape shallow local minima. More advanced optimizers like
+Adam combine gradient descent with adaptive learning rates and momentum to
+converge faster and more reliably on complex problems such as training deep
+neural networks.

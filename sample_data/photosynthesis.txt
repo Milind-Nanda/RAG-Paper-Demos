@@ -1,0 +1,26 @@
+Photosynthesis: How Plants Convert Sunlight Into Energy
+
+Photosynthesis is the process by which green plants, algae, and some bacteria
+convert light energy, usually from the sun, into chemical energy stored in
+glucose molecules. This process takes place primarily in the chloroplasts of
+plant cells, specifically within structures called thylakoids that contain
+the light-absorbing pigment chlorophyll.
+
+The overall reaction can be summarized as: carbon dioxide and water, in the
+presence of light energy, are converted into glucose and oxygen. This happens
+in two main stages. The light-dependent reactions occur in the thylakoid
+membrane, where sunlight is absorbed and used to split water molecules,
+releasing oxygen as a byproduct and generating energy carriers ATP and NADPH.
+
+The second stage, known as the Calvin cycle or light-independent reactions,
+takes place in the stroma of the chloroplast. Here, the ATP and NADPH
+produced in the first stage are used to fix carbon dioxide into organic
+molecules, eventually producing glucose. This glucose can then be used by the
+plant for energy or converted into starch for storage.
+
+Photosynthesis is fundamentally important because it is the primary source of
+atmospheric oxygen and the base of nearly all food chains on Earth. Without
+photosynthesis converting solar energy into a chemical form that other
+organisms can consume, complex life as we know it would not be possible.
+Factors like light intensity, carbon dioxide concentration, and temperature
+all influence the rate at which photosynthesis occurs.

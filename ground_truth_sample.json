@@ -1,0 +1,41 @@
+[
+  {
+    "query_id": "q1",
+    "query": "How does photosynthesis convert sunlight into energy?",
+    "relevant_doc_ids": {
+      "photosynthesis": 3,
+      "cellular_respiration": 1
+    }
+  },
+  {
+    "query_id": "q2",
+    "query": "What causes climate change and rising global temperatures?",
+    "relevant_doc_ids": {
+      "climate_change": 3
+    }
+  },
+  {
+    "query_id": "q3",
+    "query": "How do neural networks learn through backpropagation?",
+    "relevant_doc_ids": {
+      "neural_networks": 3,
+      "machine_learning_basics": 2
+    }
+  },
+  {
+    "query_id": "q4",
+    "query": "What is the role of mitochondria in a cell?",
+    "relevant_doc_ids": {
+      "cellular_respiration": 3,
+      "photosynthesis": 1
+    }
+  },
+  {
+    "query_id": "q5",
+    "query": "Explain gradient descent and how models are optimized.",
+    "relevant_doc_ids": {
+      "machine_learning_basics": 3,
+      "neural_networks": 2
+    }
+  }
+]

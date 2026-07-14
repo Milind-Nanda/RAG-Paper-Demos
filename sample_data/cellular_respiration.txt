@@ -1,0 +1,25 @@
+Cellular Respiration and the Role of Mitochondria
+
+Cellular respiration is the metabolic process by which cells break down
+glucose and other organic molecules to release energy in the form of ATP
+(adenosine triphosphate). This process occurs primarily within the
+mitochondria, often referred to as the "powerhouse of the cell" because they
+generate most of a cell's supply of chemical energy.
+
+The process begins with glycolysis, which occurs in the cytoplasm and breaks
+glucose down into pyruvate, yielding a small amount of ATP. The pyruvate then
+enters the mitochondria, where it undergoes the Krebs cycle (also called the
+citric acid cycle) within the mitochondrial matrix. This cycle produces
+electron carriers NADH and FADH2, along with some additional ATP.
+
+The final and most productive stage, oxidative phosphorylation, takes place
+across the inner mitochondrial membrane. Electron carriers deliver electrons
+to a series of protein complexes called the electron transport chain, which
+pumps protons across the membrane and creates a gradient used to synthesize
+large amounts of ATP via an enzyme called ATP synthase. Oxygen serves as the
+final electron acceptor in this chain, which is why aerobic respiration
+requires oxygen.
+
+Mitochondria have their own DNA and are believed to have originated from
+free-living bacteria that were engulfed by ancestral eukaryotic cells in a
+mutually beneficial relationship, a theory known as endosymbiosis.
