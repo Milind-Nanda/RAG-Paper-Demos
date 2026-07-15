@@ -57,24 +57,48 @@ class ChromaVectorStore:
             )
         logger.info("Indexed %d chunks into collection '%s'", n, self.collection.name)
 
-    def query(self, query_embedding: np.ndarray, top_k: int) -> List[dict]:
+    def query(
+        self,
+        query_embedding: np.ndarray,
+        top_k: int,
+        where: dict | None = None,
+        include_embeddings: bool = False,
+    ) -> List[dict]:
+        """
+        where: a Chroma metadata filter, e.g. {"tenant_id": "acme-corp"} or
+        {"$and": [{"tenant_id": "acme-corp"}, {"status": "current"}]}. This
+        is applied as a mandatory pre-filter *before* similarity ranking --
+        excluded chunks never receive a similarity score, exactly like the
+        production ACL/tenant/date/doc-type filtering pattern described in
+        the "Metadata Filtering" section of the whitepaper. See
+        illustrations/10_metadata_filtering.py for a runnable walkthrough.
+
+        include_embeddings: set True when the caller needs the raw vectors
+        back (e.g. MMRReranker), not just text/metadata/score.
+        """
+        include = ["documents", "metadatas", "distances"]
+        if include_embeddings:
+            include.append("embeddings")
+
         result = self.collection.query(
             query_embeddings=[query_embedding.tolist()],
             n_results=top_k,
-            include=["documents", "metadatas", "distances"],
+            where=where,
+            include=include,
         )
         out = []
         for i in range(len(result["ids"][0])):
             distance = result["distances"][0][i]
-            out.append(
-                {
-                    "chunk_id": result["ids"][0][i],
-                    "text": result["documents"][0][i],
-                    "metadata": result["metadatas"][0][i],
-                    # Chroma returns cosine *distance*; convert to a similarity score in [~0,1]
-                    "vector_score": 1 - distance,
-                }
-            )
+            item = {
+                "chunk_id": result["ids"][0][i],
+                "text": result["documents"][0][i],
+                "metadata": result["metadatas"][0][i],
+                # Chroma returns cosine *distance*; convert to a similarity score in [~0,1]
+                "vector_score": 1 - distance,
+            }
+            if include_embeddings:
+                item["embedding"] = result["embeddings"][0][i]
+            out.append(item)
         return out
 
     def count(self) -> int:

@@ -3,3 +3,9 @@ chromadb>=0.5.0
 torch>=2.1.0
 numpy>=1.24.0
 pypdf>=4.0.0
+
+# For illustrations/ only (not needed for the core pipeline):
+rank_bm25>=0.2.2       # 07_bm25_exact_match.py, 08_hybrid_fusion.py, lexical_retriever.py
+hnswlib>=0.8.0          # 02_ann_recall_degradation.py
+networkx>=3.0           # 09_knowledge_graph_traversal.py
+anthropic>=0.40.0       # 13_llm_reranking.py

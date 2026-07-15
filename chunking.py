@@ -78,9 +78,39 @@ def _recursive_split(text: str, chunk_size: int, separators: List[str]) -> List[
     return results
 
 
-def _add_overlap(pieces: List[str], chunk_size: int, overlap: int) -> List[str]:
-    """Merge small adjacent pieces up to chunk_size, then prepend a tail
-    of the previous chunk to the next chunk's text to create overlap."""
+def _fold_undersized_pieces(merged: List[str], min_chunk_size: int) -> List[str]:
+    """
+    A short leading fragment (e.g. a document title on its own paragraph)
+    can end up as its own merged piece under min_chunk_size. If left alone,
+    chunk_document's final filter drops it -- but by then _add_overlap has
+    already used its tail as the *next* chunk's prefix, so that next chunk
+    starts mid-word on a fragment whose other half was just discarded.
+    Folding undersized pieces into a neighbor before overlap is computed
+    keeps their content and prevents that mid-fragment starting point.
+    """
+    if min_chunk_size <= 0 or len(merged) <= 1:
+        return merged
+
+    folded = list(merged)
+    i = 0
+    while i < len(folded):
+        if len(folded[i]) < min_chunk_size:
+            if i + 1 < len(folded):
+                folded[i + 1] = f"{folded[i]} {folded[i + 1]}".strip()
+                folded.pop(i)
+                continue  # re-check the newly merged piece at this index
+            elif i > 0:
+                folded[i - 1] = f"{folded[i - 1]} {folded[i]}".strip()
+                folded.pop(i)
+                i -= 1
+        i += 1
+    return folded
+
+
+def _add_overlap(pieces: List[str], chunk_size: int, overlap: int, min_chunk_size: int = 0) -> List[str]:
+    """Merge small adjacent pieces up to chunk_size, fold any piece still
+    under min_chunk_size into a neighbor, then prepend a tail of the
+    previous chunk to the next chunk's text to create overlap."""
     # First, greedily merge pieces into chunk_size-sized windows.
     merged: List[str] = []
     buffer = ""
@@ -94,6 +124,8 @@ def _add_overlap(pieces: List[str], chunk_size: int, overlap: int) -> List[str]:
             buffer = piece
     if buffer:
         merged.append(buffer)
+
+    merged = _fold_undersized_pieces(merged, min_chunk_size)
 
     if overlap <= 0 or len(merged) <= 1:
         return merged
@@ -112,7 +144,7 @@ def chunk_document(
     min_chunk_size: int = 50,
 ) -> List[Chunk]:
     raw_pieces = _recursive_split(document.text, chunk_size, SEPARATORS)
-    overlapped_pieces = _add_overlap(raw_pieces, chunk_size, chunk_overlap)
+    overlapped_pieces = _add_overlap(raw_pieces, chunk_size, chunk_overlap, min_chunk_size)
 
     chunks: List[Chunk] = []
     for i, text in enumerate(overlapped_pieces):

@@ -46,6 +46,10 @@ metrics.py + ground_truth.py → precision/recall/hit-rate/NDCG@k, MRR vs. label
 | `pipeline.py` | CLI entry point wiring all stages together |
 | `sample_data/` | 5 short reference documents (biology, ML, climate) for a runnable demo |
 | `ground_truth_sample.json` | 5 hand-labeled queries with graded (0–3) doc-level relevance |
+| `lexical_retriever.py` | BM25 sparse retrieval — exact-token matching (SKUs, IDs, error codes) that dense embeddings blur |
+| `hybrid_retriever.py` | Fuses dense + sparse candidate lists via weighted min-max fusion or Reciprocal Rank Fusion |
+| `chunking_strategies.py` | Alternate chunkers for comparison: fixed-size (naive baseline), semantic (embedding-similarity topic-shift detection), parent-child, hierarchical |
+| `illustrations/` | 14 runnable scripts, each demonstrating one retrieval concept (cosine-similarity limits, ANN recall gaps, BM25, hybrid fusion, chunking strategies, reranking, evaluation metrics, etc.) against this repo's real components — see `illustrations/README.md` |
 
 ## Setup
 
@@ -120,6 +124,23 @@ For a real deployment, mine these queries from production logs (if available) an
 a subject-matter expert grade which documents are actually relevant — don't just write
 queries that you already know match a document, or you'll overestimate recall.
 
+## Illustrations
+
+`illustrations/` contains 14 standalone scripts, each demonstrating one retrieval
+concept (cosine-similarity's limits, ANN recall gaps, embeddings' fact-blindness,
+chunk-size dilution, MMR diversity, BM25 exact matching, hybrid fusion, knowledge-graph
+traversal, metadata filtering, chunking strategy comparisons, late interaction,
+LLM-based reranking, and evaluation metrics) wired to this repo's real components —
+real BGE embeddings, real ChromaDB, real BM25, real cross-encoder reranking — rather
+than hardcoded stand-in scores. See `illustrations/README.md` for what each script
+shows and which need a model download or API key.
+
+```bash
+python illustrations/02_ann_recall_degradation.py      # no download needed
+python illustrations/07_bm25_exact_match.py             # no download needed
+python illustrations/01_cosine_similarity_limits.py     # needs BGE downloaded
+```
+
 ## Design notes / production considerations
 
 - **BGE query prefix**: BGE models are fine-tuned so *queries* need the instruction
@@ -131,15 +152,27 @@ queries that you already know match a document, or you'll overestimate recall.
 - **Two-stage retrieval**: vector search over-fetches (`top_k_retrieve=20`) so the
   cross-encoder reranker has a wide enough candidate pool to meaningfully improve
   precision when it truncates to `top_k_rerank=5`.
+- **Diversity vs. relevance**: `reranker.py` also includes `MMRReranker`, a Maximal
+  Marginal Relevance reranker for when a relevance-only top-k would return several
+  near-duplicate chunks and crowd out a complementary one a multi-hop question needs
+  (see `illustrations/06_mmr_diversity_vs_topk.py`). It's a separate, optional stage
+  from `CrossEncoderReranker`, not a replacement — compose them depending on whether
+  redundancy or precision is the bigger problem for a given corpus.
 - **Deterministic chunk IDs** (`{doc_id}_{chunk_index}`) make re-indexing idempotent
   and let you reference specific chunks reproducibly if you ever do want chunk-level QA.
 - **Batching** is used throughout (embedding, Chroma `add`) to keep memory bounded on
   large corpora.
+- **Chunking edge case (fixed)**: a merged piece shorter than `min_chunk_size` (e.g. a
+  short title paragraph) used to be silently dropped by `chunk_document`'s post-hoc
+  filter *after* the overlap step had already used its tail as the next chunk's prefix
+  — so that next chunk started mid-word, with the rest of the fragment gone entirely.
+  `chunking.py` now folds undersized pieces into a neighbor before computing overlap.
 
 ## Extending
 
 - Swap `BAAI/bge-large-en-v1.5` for `BAAI/bge-base-en-v1.5` (faster, smaller) or
   `BAAI/bge-m3` (multilingual) by changing one line in `config.py`.
-- Add hybrid search (BM25 + vector) by fusing scores in `retriever.py` before reranking.
+- Hybrid search (BM25 + vector fusion) is already implemented in `hybrid_retriever.py`
+  — see `illustrations/08_hybrid_fusion.py` for it running against the real indexed corpus.
 - Add a `--device cuda` path in `config.py` if a GPU is available — both the embedder
   and reranker already accept a `device` argument.
